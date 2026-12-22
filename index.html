@@ -22,6 +22,10 @@
   <meta property="og:image" content="./llecafe.webp" />
   <meta name="twitter:card" content="summary_large_image" />
 
+  <!-- Favicon & Web App Manifest -->
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+
   <!-- Google Fonts: Barlow Condensed ExtraBold, Barlow Semi Condensed, IBM Plex Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -348,8 +352,8 @@
       <div class="grid grid-cols-1 md:grid-cols-12">
         <div class="md:col-span-6 relative min-h-[260px] bg-green-deep">
           <img
-            src="./llecafe.webp"
-            alt="Puesto callejero LLECAFÉ en Villa Luro con persiana verde graffiteada y mesas en la vereda"
+            src="./assets/products/kiosk-barra.webp"
+            alt="Ventanilla y barra de café de especialidad de LLECAFÉ en Villa Luro con vasos kraft y cafetera"
             loading="lazy"
             decoding="async"
             class="w-full h-full object-cover"
@@ -498,6 +502,7 @@
         <div>
           <h2 id="customName" class="font-display text-3xl sm:text-4xl leading-none text-asphalt"></h2>
           <p id="customDesc" class="text-sm sm:text-base text-asphalt/72 mt-2 leading-relaxed"></p>
+          <p id="customDietaryNote" class="hidden mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green/[0.08] text-green font-mono-tech text-[11px] font-medium"></p>
         </div>
 
         <!-- Grupos de opciones dinámicos por producto -->
@@ -616,6 +621,9 @@
             </button>
           </div>
           <div id="cartItemsContainer" class="space-y-3.5"></div>
+
+          <!-- Sugerencia inteligente de acompañamiento (upsell discreto) -->
+          <div id="cartUpsellBox" class="hidden pt-4 border-t border-dashed border-asphalt/[0.15] space-y-2.5"></div>
         </div>
 
         <!-- Footer del carrito -->
@@ -724,11 +732,11 @@
           <!-- Ticket impreso elegante de comanda -->
           <div id="confirmationReceiptTicket" class="receipt-ticket p-5"></div>
 
-          <!-- Aviso honesto si el WhatsApp aún no fue configurado -->
-          <div id="waConfigWarning" class="hidden p-4 rounded-2xl bg-terracotta/[0.08] border border-terracotta/40 text-xs text-asphalt space-y-1">
-            <p class="font-mono-tech font-semibold text-terracotta-dark">Número de WhatsApp sin configurar</p>
+          <!-- Aviso comercial de modo demostración cuando aún no hay número productivo -->
+          <div id="waConfigWarning" class="hidden p-4 rounded-2xl bg-terracotta/[0.08] border border-terracotta/30 text-xs text-asphalt space-y-1">
+            <p class="font-mono-tech font-semibold text-terracotta-dark">Modo demostración interactiva</p>
             <p class="text-asphalt/80 leading-relaxed">
-              Cargá el número del local en <code class="font-mono-tech bg-cream-kraft px-1.5 py-0.5 rounded-md">data/menu-data.js</code> (<code class="font-mono-tech bg-cream-kraft px-1.5 py-0.5 rounded-md">store.whatsapp.phone</code>). Mientras tanto podés copiar el mensaje o abrir WhatsApp y elegir el contacto manualmente.
+              En un local en producción, este botón envía la comanda directo al WhatsApp del mostrador. Podés probar el mensaje generado copiándolo o abriéndolo en WhatsApp.
             </p>
           </div>
 

@@ -20,6 +20,7 @@ window.LlecaCartDrawer = (() => {
   let cartEmptyEl = null;
   let cartFilledEl = null;
   let cartItemsEl = null;
+  let cartUpsellEl = null;
   let cartFooterEl = null;
   let cartUnitsEl = null;
   let cartTotalEl = null;
@@ -169,6 +170,13 @@ window.LlecaCartDrawer = (() => {
         </div>
         <span class="font-mono-tech text-2xl font-bold text-green tabular-price">${formatARS(total)}</span>
       </div>
+      ${
+        store.prepTimeLabel
+          ? `<p class="mt-3 pt-2.5 receipt-rule font-mono-tech text-[10.5px] text-asphalt/60 text-center">${escapeHTML(
+              store.prepTimeLabel
+            )}</p>`
+          : ""
+      }
     `;
   }
 
@@ -312,6 +320,81 @@ window.LlecaCartDrawer = (() => {
         setTimeout(() => {
           window.LlecaCustomization.openForProduct(item.productId, item);
         }, 220);
+      });
+    });
+
+    renderCartUpsell();
+  }
+
+  function renderCartUpsell() {
+    if (!cartUpsellEl) return;
+    const { state, getProductById, formatARS, escapeHTML } = window.LlecaStore;
+    const cfg = state.catalog?.store?.upsell;
+    if (!cfg || !cfg.enabled || state.cart.length === 0) {
+      cartUpsellEl.classList.add("hidden");
+      cartUpsellEl.innerHTML = "";
+      return;
+    }
+
+    const cartProducts = state.cart.map((i) => getProductById(i.productId)).filter(Boolean);
+    const hasTrigger = cartProducts.some((p) => cfg.triggerCategories.includes(p.categoryId));
+    const alreadyHasExcluded = cartProducts.some((p) => p.categoryId === cfg.excludeCategory);
+
+    if (!hasTrigger || alreadyHasExcluded) {
+      cartUpsellEl.classList.add("hidden");
+      cartUpsellEl.innerHTML = "";
+      return;
+    }
+
+    const suggestions = (cfg.productIds || [])
+      .map((id) => getProductById(id))
+      .filter((p) => p && p.available)
+      .slice(0, cfg.maxItems || 2);
+
+    if (suggestions.length === 0) {
+      cartUpsellEl.classList.add("hidden");
+      return;
+    }
+
+    cartUpsellEl.classList.remove("hidden");
+    cartUpsellEl.innerHTML = `
+      <p class="font-mono-tech text-[11px] font-medium text-green">${escapeHTML(cfg.title)}</p>
+      <div class="space-y-2">
+        ${suggestions
+          .map(
+            (p) => `
+          <div class="rounded-2xl bg-cream-paper/90 border border-asphalt/[0.1] p-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" loading="lazy" decoding="async" class="w-12 h-12 rounded-xl object-cover shrink-0 bg-cream-kraft" />
+              <div class="min-w-0">
+                <p class="font-display text-lg leading-tight text-asphalt truncate">${escapeHTML(p.name)}</p>
+                <p class="font-mono-tech text-xs font-semibold text-asphalt/75 tabular-price">${formatARS(p.price)}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              data-upsell-add="${escapeHTML(p.id)}"
+              aria-label="Sumar ${escapeHTML(p.name)} al pedido"
+              class="upsell-add-btn w-10 h-10 rounded-full border border-asphalt/[0.16] bg-cream hover:bg-green hover:border-green hover:text-cream text-green font-mono-tech text-lg flex items-center justify-center shrink-0 transition-colors"
+            >+</button>
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+    `;
+
+    cartUpsellEl.querySelectorAll("[data-upsell-add]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = window.LlecaStore.getProductById(btn.dataset.upsellAdd);
+        if (!p || !p.available) return;
+        window.LlecaStore.addToCart({
+          productId: p.id,
+          selections: window.LlecaStore.buildDefaultSelections(p),
+          qty: 1,
+          note: "",
+        });
+        onToast(`+1 ${p.name} sumado al pedido`);
       });
     });
   }
@@ -571,6 +654,7 @@ window.LlecaCartDrawer = (() => {
     cartEmptyEl = document.getElementById("cartEmptyView");
     cartFilledEl = document.getElementById("cartFilledView");
     cartItemsEl = document.getElementById("cartItemsContainer");
+    cartUpsellEl = document.getElementById("cartUpsellBox");
     cartFooterEl = document.getElementById("cartFooter");
     cartUnitsEl = document.getElementById("cartUnitsLabel");
     cartTotalEl = document.getElementById("cartTotalAmount");

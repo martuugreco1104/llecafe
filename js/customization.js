@@ -13,6 +13,7 @@ window.LlecaCustomization = (() => {
   let badgeEl = null;
   let nameEl = null;
   let descEl = null;
+  let dietaryNoteEl = null;
   let basePriceEl = null;
   let groupsContainer = null;
   let noteWrapEl = null;
@@ -188,6 +189,14 @@ window.LlecaCustomization = (() => {
     codeEl.textContent = `#${product.code}`;
     nameEl.textContent = product.name;
     descEl.textContent = product.description;
+    if (dietaryNoteEl) {
+      if (product.dietaryNote) {
+        dietaryNoteEl.textContent = `● ${product.dietaryNote}`;
+        dietaryNoteEl.classList.remove("hidden");
+      } else {
+        dietaryNoteEl.classList.add("hidden");
+      }
+    }
     basePriceEl.textContent = `Base ${window.LlecaStore.formatARS(product.price)}`;
 
     if (product.badge) {
@@ -285,6 +294,7 @@ window.LlecaCustomization = (() => {
     badgeEl = document.getElementById("customBadge");
     nameEl = document.getElementById("customName");
     descEl = document.getElementById("customDesc");
+    dietaryNoteEl = document.getElementById("customDietaryNote");
     basePriceEl = document.getElementById("customBasePrice");
     groupsContainer = document.getElementById("customGroupsContainer");
     noteWrapEl = document.getElementById("customNoteWrap");

@@ -1,0 +1,18 @@
+{
+  "name": "LLECAFÉ — Menú Digital Interactivo",
+  "short_name": "LLECAFÉ",
+  "description": "Café de especialidad en Villa Luro, Buenos Aires. Buen café. Cero vueltas.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAF3E6",
+  "theme_color": "#1B4332",
+  "lang": "es-AR",
+  "icons": [
+    {
+      "src": "./assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
