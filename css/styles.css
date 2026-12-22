@@ -1,0 +1,392 @@
+/* ============================================================================
+ * LLECAFÉ — STREET EDITORIAL PREMIUM + SOFT CIRCULAR SYSTEM
+ * Paleta estricta:
+ *   English Green:    #1B4332
+ *   Warm Cream:       #FAF3E6
+ *   Urban Terracotta: #C65B36
+ *   Asphalt Black:    #1A1A1A
+ * ============================================================================ */
+
+:root {
+  --green: #1B4332;
+  --green-deep: #132F23;
+  --green-mid: #23533E;
+  --cream: #FAF3E6;
+  --cream-paper: #FFFBF3;
+  --cream-kraft: #F1E7D6;
+  --terracotta: #C65B36;
+  --terracotta-dark: #A64827;
+  --asphalt: #1A1A1A;
+  --hairline: rgba(26, 26, 26, 0.12);
+  --hairline-strong: rgba(26, 26, 26, 0.24);
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-drawer: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-shutter: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+  background-color: var(--cream);
+  color: var(--asphalt);
+}
+
+body {
+  font-family: "Barlow Semi Condensed", system-ui, -apple-system, sans-serif;
+  background-color: var(--cream);
+  color: var(--asphalt);
+  overflow-x: clip;
+  position: relative;
+}
+
+/* Textura sutil de papel impreso sobre el fondo #FAF3E6 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.042;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+
+.font-display {
+  font-family: "Barlow Condensed", Impact, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.font-body {
+  font-family: "Barlow Semi Condensed", system-ui, sans-serif;
+}
+
+.font-mono-tech {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.tabular-price {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ============================================================================
+ * 01. PERSIANA METÁLICA — OPEN THE SHUTTER
+ * ============================================================================ */
+.shutter-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--green);
+  background-image:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.28) 0px, transparent 16px, transparent calc(100% - 16px), rgba(0, 0, 0, 0.28) 100%),
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.065) 0px,
+      rgba(255, 255, 255, 0.065) 2px,
+      rgba(19, 47, 35, 0.55) 2px,
+      rgba(27, 67, 50, 0.96) 6px,
+      rgba(27, 67, 50, 0.96) 22px,
+      rgba(9, 25, 18, 0.6) 22px,
+      rgba(9, 25, 18, 0.6) 26px
+    );
+  transform: translate3d(0, 0, 0);
+  transition: transform 1.05s var(--ease-shutter);
+  will-change: transform;
+  overflow: hidden;
+  user-select: none;
+}
+
+.shutter-screen.is-lifted {
+  transform: translate3d(0, -102%, 0);
+  pointer-events: none;
+}
+
+.shutter-screen.is-gone {
+  display: none;
+}
+
+.shutter-logo-wrap {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.55s var(--ease-editorial), transform 0.6s var(--ease-editorial);
+}
+.shutter-screen.stage-logo .shutter-logo-wrap,
+.shutter-screen.stage-tagline .shutter-logo-wrap {
+  opacity: 1;
+  transform: translateY(0);
+}
+.shutter-screen.is-lifted .shutter-logo-wrap {
+  opacity: 0.25;
+  transform: translateY(-10px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.shutter-tagline-wrap {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.5s var(--ease-editorial), transform 0.55s var(--ease-editorial);
+}
+.shutter-screen.stage-tagline .shutter-tagline-wrap {
+  opacity: 1;
+  transform: translateY(0);
+}
+.shutter-screen.is-lifted .shutter-tagline-wrap {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.shutter-graffiti {
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.38));
+}
+
+.shutter-bottom-bar {
+  background-color: var(--green-deep);
+  border-top: 1px solid rgba(250, 243, 230, 0.16);
+}
+
+.shutter-handle {
+  width: 96px;
+  height: 7px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #E8DFCE 0%, #B4AB9B 58%, #756F64 100%);
+  border: 1px solid rgba(26, 26, 26, 0.45);
+}
+
+/* ============================================================================
+ * 02. HERO EDITORIAL (FOTO COMPLETAMENTE DESPEJADA ARRIBA, DEGRADADO SUAVE ABAJO)
+ * ============================================================================ */
+.hero-kiosk-overlay {
+  background: linear-gradient(
+    to bottom,
+    rgba(26, 26, 26, 0) 0%,
+    rgba(26, 26, 26, 0.04) 44%,
+    rgba(26, 26, 26, 0.62) 72%,
+    rgba(26, 26, 26, 0.92) 92%,
+    #1A1A1A 100%
+  );
+}
+
+@media (min-width: 1024px) {
+  .hero-kiosk-overlay {
+    background: linear-gradient(
+      to bottom,
+      rgba(26, 26, 26, 0) 0%,
+      rgba(26, 26, 26, 0.05) 48%,
+      rgba(26, 26, 26, 0.64) 76%,
+      rgba(26, 26, 26, 0.92) 94%,
+      #1A1A1A 100%
+    );
+  }
+}
+
+/* Tarjeta editorial con radio 16px (borde fino 1px, sin sombra difuminada) */
+.street-card {
+  background-color: var(--cream-paper);
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  transition: border-color 0.26s var(--ease-editorial), background-color 0.26s var(--ease-editorial);
+}
+
+.street-card > div:first-child {
+  border-radius: 12px;
+}
+
+@media (hover: hover) {
+  .street-card:not(.is-soldout):hover {
+    border-color: var(--hairline-strong);
+    background-color: #FFFDF8;
+  }
+  .street-card:not(.is-soldout):hover .card-photo {
+    transform: scale(1.035);
+  }
+}
+
+.card-photo {
+  transition: transform 0.52s var(--ease-editorial);
+}
+
+/* Ticket / Comanda impresa con radio editorial 16px */
+.receipt-ticket {
+  background-color: var(--cream-paper);
+  border: 1px solid rgba(26, 26, 26, 0.14);
+  border-radius: 16px;
+  position: relative;
+}
+
+.receipt-rule {
+  border-top: 1px dashed rgba(26, 26, 26, 0.18);
+}
+
+.receipt-rule-solid {
+  border-top: 1px solid rgba(26, 26, 26, 0.14);
+}
+
+/* Categoría con scroll-margin para sticky header + tabs */
+.menu-section {
+  scroll-margin-top: 204px;
+}
+
+@media (min-width: 640px) {
+  .menu-section {
+    scroll-margin-top: 166px;
+  }
+}
+
+@media (min-width: 768px) {
+  .menu-section {
+    scroll-margin-top: 138px;
+  }
+}
+
+/* Tabs tipo píldora con acento terracota sutil en estado activo */
+.cat-tab {
+  border: 1px solid var(--hairline);
+  border-radius: 9999px;
+  transition:
+    background-color 0.24s var(--ease-editorial),
+    color 0.24s var(--ease-editorial),
+    border-color 0.24s var(--ease-editorial),
+    box-shadow 0.24s var(--ease-editorial);
+}
+
+.cat-tab.is-active {
+  background-color: var(--green);
+  color: var(--cream);
+  border-color: var(--green);
+  box-shadow: 0 2.5px 0 0 var(--terracotta);
+}
+
+.cat-tab:not(.is-active) {
+  background-color: var(--cream-paper);
+  color: rgba(26, 26, 26, 0.78);
+  border-color: var(--hairline);
+}
+
+.cat-tab:not(.is-active):hover {
+  background-color: var(--cream-kraft);
+  border-color: var(--hairline-strong);
+  color: var(--asphalt);
+}
+
+/* ============================================================================
+ * 03. MODALES, DRAWERS Y MICROINTERACCIONES REFINADAS
+ * ============================================================================ */
+.modal-backdrop {
+  background-color: rgba(26, 26, 26, 0.52);
+  opacity: 0;
+  transition: opacity 0.28s var(--ease-editorial);
+}
+.modal-backdrop.is-open {
+  opacity: 1;
+}
+
+.bottom-sheet {
+  transform: translate3d(0, 100%, 0);
+  transition: transform 0.34s var(--ease-drawer);
+}
+.bottom-sheet.is-open {
+  transform: translate3d(0, 0, 0);
+}
+
+@media (min-width: 768px) {
+  .modal-center-desktop {
+    transform: translate3d(0, 12px, 0);
+    opacity: 0;
+    transition: transform 0.3s var(--ease-drawer), opacity 0.26s var(--ease-editorial);
+  }
+  .modal-center-desktop.is-open {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+
+  .drawer-right-desktop {
+    transform: translate3d(100%, 0, 0);
+    transition: transform 0.34s var(--ease-drawer);
+  }
+  .drawer-right-desktop.is-open {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Barra fija inferior del carrito */
+.cart-bar {
+  transform: translate3d(0, 24px, 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.32s var(--ease-drawer), opacity 0.26s var(--ease-editorial);
+}
+.cart-bar.is-visible {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Confirmación táctil sutil */
+@keyframes subtleConfirm {
+  0% { opacity: 1; }
+  45% { opacity: 0.82; }
+  100% { opacity: 1; }
+}
+.animate-bump {
+  animation: subtleConfirm 0.28s var(--ease-editorial);
+}
+
+/* Toast editorial redondeado (se eleva arriba si hay modal/drawer abierto para no pisar CTAs inferiores) */
+.street-toast {
+  transform: translate(-50%, 10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.28s var(--ease-drawer), opacity 0.24s var(--ease-editorial);
+}
+.street-toast.is-top {
+  top: max(1rem, env(safe-area-inset-top));
+  bottom: auto;
+  transform: translate(-50%, -10px);
+}
+.street-toast.is-visible {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .shutter-screen,
+  .shutter-logo-wrap,
+  .shutter-tagline-wrap,
+  .street-card,
+  .card-photo,
+  .cat-tab,
+  .modal-backdrop,
+  .bottom-sheet,
+  .modal-center-desktop,
+  .drawer-right-desktop,
+  .cart-bar,
+  .street-toast {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

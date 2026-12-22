@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLECAFÉ — Tomá café en la lleca · Menú Digital</title>
+  <meta
+    name="description"
+    content="LLECAFÉ · Café de especialidad en Villa Luro, Buenos Aires. Buen café. Cero vueltas. Armá tu pedido online para retirar por ventanilla o tomar en el local."
+  />
+  <meta name="theme-color" content="#1B4332" />
+
+  <!-- Open Graph & Social Preview -->
+  <meta property="og:title" content="LLECAFÉ — Tomá café en la lleca · Menú Digital" />
+  <meta
+    property="og:description"
+    content="Café de especialidad en Villa Luro, Buenos Aires. Buen café. Cero vueltas. Armá tu pedido online para retirar por ventanilla o tomar en el local."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_AR" />
+  <!-- POST-DEPLOY: Reemplazar "./llecafe.webp" por la URL absoluta de producción (ej: https://tu-sitio.netlify.app/llecafe.webp) para previews en WhatsApp/redes -->
+  <meta property="og:image" content="./llecafe.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Google Fonts: Barlow Condensed ExtraBold, Barlow Semi Condensed, IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            green: {
+              DEFAULT: "#1B4332",
+              deep: "#132F23",
+              mid: "#23533E",
+            },
+            cream: {
+              DEFAULT: "#FAF3E6",
+              paper: "#FFFBF3",
+              kraft: "#F1E7D6",
+            },
+            terracotta: {
+              DEFAULT: "#C65B36",
+              dark: "#A64827",
+            },
+            asphalt: "#1A1A1A",
+          },
+          fontFamily: {
+            display: ['"Barlow Condensed"', "Impact", "sans-serif"],
+            body: ['"Barlow Semi Condensed"', "system-ui", "sans-serif"],
+            mono: ['"IBM Plex Mono"', "ui-monospace", "monospace"],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-cream text-asphalt antialiased selection:bg-terracotta/20 selection:text-asphalt">
+
+  <!-- ========================================================================
+       01. CORE EXPERIENCE — OPEN THE SHUTTER (PERSIANA METÁLICA)
+       ======================================================================== -->
+  <div
+    id="shutterScreen"
+    class="shutter-screen"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Bienvenida LLECAFÉ — Levantar persiana"
+  >
+    <!-- Barra superior de chapa + botón Omitir -->
+    <div class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 flex items-center justify-between gap-3">
+      <span class="font-mono-tech text-[11px] tracking-[0.14em] text-cream/75">
+        Villa Luro · Buenos Aires
+      </span>
+      <button
+        id="shutterSkipBtn"
+        type="button"
+        class="min-h-[42px] px-4 py-2 rounded-full border border-cream/30 bg-green-deep/60 hover:bg-cream hover:text-green text-cream font-mono-tech text-[11px] tracking-wider transition-colors duration-200"
+      >
+        Omitir ✕
+      </button>
+    </div>
+
+    <!-- Centro: Graffiti LLECAFÉ + Lema -->
+    <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-5 text-center">
+      <div class="shutter-logo-wrap w-full max-w-[300px] sm:max-w-[400px]">
+        <img
+          src="./logo png.webp"
+          alt="LLECAFÉ"
+          class="shutter-graffiti w-full h-auto object-contain mx-auto -my-12 sm:-my-16"
+        />
+      </div>
+
+      <div class="shutter-tagline-wrap mt-7 sm:mt-9 space-y-4">
+        <p class="font-display text-3xl sm:text-5xl uppercase tracking-tight leading-none text-cream">
+          TOMÁ CAFÉ EN LA LLECA.
+        </p>
+        <p class="font-mono-tech text-xs tracking-[0.14em] text-cream/75">
+          Buen café. Cero vueltas.
+        </p>
+        <div class="pt-2">
+          <button
+            id="shutterLiftBtn"
+            type="button"
+            class="min-h-[48px] px-8 py-2.5 rounded-full bg-cream hover:bg-cream-paper text-asphalt font-display text-xl uppercase tracking-wider shadow-[3px_3px_0_0_#C65B36] transition-colors duration-200 inline-flex items-center gap-2.5"
+          >
+            <span>Levantar persiana</span>
+            <span aria-hidden="true">↑</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zócalo metálico inferior + manija -->
+    <div class="shutter-bottom-bar relative z-10 w-full py-4 px-5 flex flex-col items-center gap-2">
+      <div class="shutter-handle" aria-hidden="true"></div>
+      <span class="font-mono-tech text-[10px] tracking-[0.16em] text-cream/55">
+        Tocá o deslizá hacia arriba para abrir
+      </span>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       02. HEADER EDITORIAL (INSPIRADO EN REFERENCIAS: LOGO · UBICACIÓN/ESTADO · CARRITO PÍLDORA)
+       ======================================================================== -->
+  <header id="siteHeader" class="sticky top-0 z-30 bg-cream border-b border-asphalt/[0.12]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-[70px] flex items-center justify-between gap-2 sm:gap-4">
+      <!-- Marca -->
+      <a href="#top" class="flex items-center shrink-0 min-h-[44px]" aria-label="LLECAFÉ inicio">
+        <div class="h-12 sm:h-14 w-[90px] sm:w-32 flex items-center">
+          <img
+            src="./logo verde.webp"
+            alt="LLECAFÉ"
+            class="w-full h-full object-contain"
+          />
+        </div>
+      </a>
+
+      <!-- Centro: Ubicación + Estado ABIERTO (como Ref 1) -->
+      <div class="flex-1 flex flex-col items-center text-center min-w-0">
+        <p class="font-mono-tech text-[9.5px] sm:text-[11px] font-medium tracking-[0.05em] sm:tracking-[0.1em] text-asphalt whitespace-nowrap">
+          <span class="sm:hidden">VILLA LURO · BS. AS.</span>
+          <span id="headerLocationLabel" class="hidden sm:inline">VILLA LURO · BUENOS AIRES</span>
+        </p>
+        <div
+          id="storeStatusBadge"
+          class="inline-flex items-center gap-1.5 mt-0.5 text-green font-mono-tech text-[10px] sm:text-[11px] font-semibold tracking-wider"
+        >
+          <span id="storeStatusDot" class="w-2 h-2 rounded-full bg-green"></span>
+          <span id="storeStatusText">Abierto</span>
+        </div>
+      </div>
+
+      <!-- Derecha: Persiana (desktop) + Carrito píldora [ 0 ] -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="replayShutterBtn"
+          type="button"
+          title="Ver animación de persiana"
+          aria-label="Ver animación de persiana"
+          class="hidden md:inline-flex min-h-[40px] px-3.5 rounded-full items-center gap-1.5 border border-asphalt/[0.16] bg-cream-paper hover:border-asphalt/35 text-asphalt/80 hover:text-asphalt font-mono-tech text-[11px] tracking-wide transition-colors duration-200"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 5h18"/><path d="M3 10h18"/><path d="M3 15h18"/><path d="M3 20h18"/>
+          </svg>
+          <span>Persiana</span>
+        </button>
+
+        <button
+          id="headerCartBtn"
+          type="button"
+          aria-label="Abrir carrito de pedido"
+          class="min-h-[40px] sm:min-h-[42px] px-3 sm:px-4 rounded-full bg-cream-paper hover:bg-green hover:text-cream hover:border-green text-asphalt border border-asphalt/25 shadow-[2px_2px_0_0_rgba(26,26,26,0.16)] flex items-center justify-center gap-1.5 sm:gap-2 transition-colors duration-200"
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+            <path d="M3 6h18"/>
+            <path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+          <span class="font-mono-tech text-xs font-semibold tabular-price">[ <span id="headerCartCount">0</span> ]</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sub-barra mobile discreta (inspirada en Ref 2) -->
+    <div class="sm:hidden h-[28px] border-t border-asphalt/[0.08] bg-cream-paper/80 px-4 flex items-center justify-between">
+      <span class="inline-flex items-center gap-1 font-mono-tech text-[10px] text-asphalt/70">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+        </svg>
+        <span>Villa Luro, Buenos Aires</span>
+      </span>
+      <span class="inline-flex items-center gap-1 font-mono-tech text-[10px] text-asphalt/75">
+        <span class="text-terracotta font-bold">✳</span>
+        <span>Ventanilla o en el local</span>
+      </span>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       03. HERO EDITORIAL (FOTO PROTAGONISTA DEL KIOSCO + TÍTULO Y SUBTÍTULO)
+       ======================================================================== -->
+  <section id="top" class="relative z-10 border-b border-asphalt/[0.14] bg-asphalt overflow-hidden">
+    <!-- Fotografía real del puesto callejero en Villa Luro -->
+    <img
+      src="./llecafe.webp"
+      alt="Puesto callejero LLECAFÉ en Villa Luro con persiana metálica verde y mesas en la vereda"
+      fetchpriority="high"
+      class="absolute inset-0 w-full h-full object-cover object-[center_26%] lg:object-[center_38%]"
+    />
+    <!-- Degradado suave concentrado abajo para dejar ver la foto limpia arriba -->
+    <div class="hero-kiosk-overlay absolute inset-0" aria-hidden="true"></div>
+
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-64 sm:pt-72 lg:pt-80 pb-8 sm:pb-10 lg:pb-12 min-h-[420px] sm:min-h-[490px] lg:min-h-[540px] flex items-end">
+      <div class="w-full min-w-0 max-w-2xl space-y-2">
+        <h1 class="font-display text-[54px] sm:text-[74px] lg:text-[88px] uppercase leading-[0.88] tracking-tight text-cream">
+          TOMÁ CAFÉ<br />EN LA LLECA.
+        </h1>
+        <p class="text-xl sm:text-2xl font-semibold text-cream/95 tracking-tight">
+          Buen café. Cero vueltas.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       04. NAVEGACIÓN DE CATEGORÍAS EN PÍLDORAS CON ÍCONOS + BUSCADOR REDONDEADO (STICKY)
+       ======================================================================== -->
+  <nav
+    id="menuStart"
+    aria-label="Categorías del menú"
+    class="sticky top-[97px] sm:top-[69px] z-20 bg-cream border-b border-asphalt/[0.12]"
+  >
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <!-- Tabs horizontales en píldoras -->
+      <div
+        id="categoryTabs"
+        role="tablist"
+        aria-label="Secciones del menú"
+        class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"
+      >
+        <!-- Generado por JS -->
+      </div>
+
+      <!-- Buscador píldora -->
+      <div class="relative w-full md:w-64 shrink-0">
+        <svg
+          class="absolute left-3.5 top-1/2 -translate-y-1/2 text-asphalt/45 pointer-events-none"
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input
+          id="menuSearchInput"
+          type="search"
+          placeholder="Buscar café, frío, chipá..."
+          aria-label="Buscar productos en el menú"
+          class="w-full min-h-[40px] pl-10 pr-9 py-1.5 rounded-full bg-cream-paper border border-asphalt/[0.14] text-sm text-asphalt placeholder:text-asphalt/45 focus:outline-none focus:border-green transition-colors duration-200"
+        />
+        <button
+          id="clearSearchBtn"
+          type="button"
+          aria-label="Limpiar búsqueda"
+          class="hidden absolute right-0.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full text-asphalt/55 hover:text-terracotta font-mono-tech text-xs flex items-center justify-center transition-colors"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========================================================================
+       05. MENÚ DIGITAL — SECCIONES Y TARJETAS REDONDEADAS
+       ======================================================================== -->
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pb-32">
+    <!-- Meta de búsqueda -->
+    <p id="searchResultsMeta" class="hidden pt-6 font-mono-tech text-xs text-green font-medium"></p>
+
+    <!-- Estado de carga -->
+    <div id="menuLoadingState" class="py-10 grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6" aria-live="polite">
+      <div class="rounded-2xl border border-asphalt/[0.12] bg-cream-paper p-3.5 sm:p-5 space-y-3 animate-pulse">
+        <div class="aspect-square sm:aspect-[4/3] rounded-xl bg-cream-kraft"></div>
+        <div class="h-5 w-2/3 rounded-full bg-cream-kraft"></div>
+        <div class="h-4 w-full rounded-full bg-cream-kraft"></div>
+      </div>
+      <div class="rounded-2xl border border-asphalt/[0.12] bg-cream-paper p-3.5 sm:p-5 space-y-3 animate-pulse">
+        <div class="aspect-square sm:aspect-[4/3] rounded-xl bg-cream-kraft"></div>
+        <div class="h-5 w-1/2 rounded-full bg-cream-kraft"></div>
+        <div class="h-4 w-full rounded-full bg-cream-kraft"></div>
+      </div>
+      <div class="rounded-2xl border border-asphalt/[0.12] bg-cream-paper p-3.5 sm:p-5 space-y-3 animate-pulse hidden lg:block">
+        <div class="aspect-square sm:aspect-[4/3] rounded-xl bg-cream-kraft"></div>
+        <div class="h-5 w-3/5 rounded-full bg-cream-kraft"></div>
+        <div class="h-4 w-full rounded-full bg-cream-kraft"></div>
+      </div>
+    </div>
+
+    <!-- Estado de error de carga -->
+    <div id="menuErrorState" class="hidden my-12 receipt-ticket p-7 text-center max-w-md mx-auto space-y-3">
+      <p class="font-mono-tech text-xs tracking-wider text-terracotta font-semibold">Error al cargar la carta</p>
+      <p id="menuErrorMessage" class="text-sm text-asphalt/75">No pudimos obtener los productos.</p>
+      <button
+        id="retryLoadBtn"
+        type="button"
+        class="min-h-[42px] px-6 rounded-full bg-green hover:bg-green-deep text-cream font-mono-tech text-xs font-medium tracking-wide transition-colors duration-200"
+      >
+        Reintentar
+      </button>
+    </div>
+
+    <!-- Contenedor dinámico de secciones -->
+    <div id="menuSectionsContainer"></div>
+
+    <!-- Estado vacío de búsqueda -->
+    <div id="menuEmptyState" class="hidden my-14 receipt-ticket p-8 text-center max-w-md mx-auto space-y-3">
+      <p class="font-mono-tech text-xs tracking-wider text-green font-medium">Sin coincidencias</p>
+      <h3 class="font-display text-3xl uppercase text-asphalt">No encontramos ese producto</h3>
+      <p class="text-sm text-asphalt/70">Probá con otra palabra o volvé a ver toda la carta del puesto.</p>
+      <button
+        id="resetSearchBtn"
+        type="button"
+        class="mt-1 min-h-[42px] px-6 rounded-full bg-green hover:bg-terracotta text-cream font-mono-tech text-xs font-medium tracking-wide transition-colors duration-200"
+      >
+        Ver menú completo
+      </button>
+    </div>
+
+    <!-- Bloque editorial del Kiosco en Villa Luro -->
+    <section aria-label="Nuestro puesto en Villa Luro" class="mt-16 sm:mt-20 rounded-2xl border border-asphalt/[0.12] bg-cream-paper overflow-hidden">
+      <div class="grid grid-cols-1 md:grid-cols-12">
+        <div class="md:col-span-6 relative min-h-[260px] bg-green-deep">
+          <img
+            src="./llecafe.webp"
+            alt="Puesto callejero LLECAFÉ en Villa Luro con persiana verde graffiteada y mesas en la vereda"
+            loading="lazy"
+            decoding="async"
+            class="w-full h-full object-cover"
+          />
+        </div>
+        <div class="md:col-span-6 p-7 sm:p-10 flex flex-col justify-between gap-6">
+          <div class="space-y-3.5">
+            <p class="font-mono-tech text-[11px] tracking-[0.14em] text-green font-medium">
+              La esquina · Villa Luro
+            </p>
+            <h2 class="font-display text-4xl sm:text-5xl uppercase leading-[0.92] text-asphalt">
+              CULTURA DE KIOSCO<span class="text-terracotta">.</span><br />CAFÉ DE ESPECIALIDAD<span class="text-terracotta">.</span>
+            </h2>
+            <p class="text-base text-asphalt/75 leading-relaxed">
+              Levantamos la persiana verde todas las mañanas para servir café al paso sin poses ni vueltas. Pedís desde el celular, coordinamos por WhatsApp y retirás derecho por la ventanilla.
+            </p>
+          </div>
+
+          <div class="pt-5 border-t border-asphalt/[0.12] space-y-2.5">
+            <p class="font-mono-tech text-[11px] tracking-wider text-asphalt/55">Horarios del puesto</p>
+            <p id="kioskScheduleText" class="font-mono-tech text-xs sm:text-sm font-medium text-asphalt">
+              Lun a Sáb · 08:00 a 20:00 · Dom · 09:30 a 19:00
+            </p>
+            <div class="pt-2">
+              <button
+                id="footerShutterBtn"
+                type="button"
+                class="min-h-[42px] px-5 rounded-full border border-asphalt/[0.18] bg-cream hover:bg-green hover:border-green hover:text-cream font-mono-tech text-xs font-medium tracking-wide transition-colors duration-200"
+              >
+                Volver a levantar la persiana ↑
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       06. FOOTER DE MARCA
+       ======================================================================== -->
+  <footer class="relative z-10 bg-green text-cream border-t border-asphalt/15 pb-24 sm:pb-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-11 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+        <div class="w-36 flex items-center justify-center">
+          <img src="./logo png.webp" alt="LLECAFÉ" class="w-full h-auto object-contain -my-7" loading="lazy" decoding="async" />
+        </div>
+        <div>
+          <p class="font-display text-2xl uppercase tracking-wide leading-none">TOMÁ CAFÉ EN LA LLECA.</p>
+          <p class="font-mono-tech text-xs tracking-[0.1em] text-cream/75 mt-1.5">
+            Buen café. Cero vueltas. · Villa Luro, Buenos Aires
+          </p>
+        </div>
+      </div>
+      <p class="font-mono-tech text-[11px] tracking-wide text-cream/60 text-center sm:text-right">
+        Menú digital · Local y ventanilla
+      </p>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       07. BOTÓN FIJO INFERIOR DEL CARRITO (PÍLDORA CIRCULAR INSPIRADA EN REF 2)
+       ======================================================================== -->
+  <div
+    id="mobileCartBar"
+    class="cart-bar fixed bottom-[max(1rem,env(safe-area-inset-bottom))] inset-x-0 z-30 px-4 pointer-events-none"
+    aria-live="polite"
+  >
+    <div class="max-w-md mx-auto">
+      <button
+        id="openCartBarBtn"
+        type="button"
+        class="pointer-events-auto w-full min-h-[54px] px-5 py-3 rounded-full bg-green hover:bg-green-deep text-cream border border-asphalt/20 flex items-center justify-between gap-3 transition-colors duration-200"
+      >
+        <span class="flex items-center gap-3">
+          <span
+            id="barCartUnits"
+            class="min-w-[28px] h-[28px] px-1.5 rounded-full bg-terracotta text-cream font-mono-tech text-xs font-semibold flex items-center justify-center"
+          >
+            0
+          </span>
+          <span class="inline-flex items-center gap-2 font-body text-base sm:text-lg font-bold tracking-tight leading-none">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+              <path d="M3 6h18"/>
+              <path d="M16 10a4 4 0 0 1-8 0"/>
+            </svg>
+            <span>Ver mi pedido</span>
+          </span>
+        </span>
+        <span class="flex items-center gap-2 font-mono-tech text-base sm:text-lg font-semibold tabular-price">
+          <span class="text-cream/45">·</span>
+          <span id="barCartTotal">$0</span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast de feedback redondeado -->
+  <div
+    id="streetToast"
+    role="status"
+    aria-live="polite"
+    class="street-toast fixed bottom-[96px] left-1/2 z-[75] rounded-full bg-asphalt text-cream border border-cream/15 px-5 py-2.5 flex items-center gap-2.5 max-w-[90vw]"
+  >
+    <span class="w-2 h-2 rounded-full bg-terracotta shrink-0"></span>
+    <span id="streetToastText" class="font-mono-tech text-xs tracking-wide truncate">Sumado al pedido</span>
+  </div>
+
+  <!-- ========================================================================
+       08. MODAL / BOTTOM SHEET DE PERSONALIZACIÓN DE PRODUCTO
+       ======================================================================== -->
+  <div id="customModal" class="fixed inset-0 z-50 hidden flex items-end md:items-center justify-center" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="customName">
+    <div id="customBackdrop" class="modal-backdrop absolute inset-0"></div>
+
+    <div
+      id="customPanel"
+      class="bottom-sheet modal-center-desktop relative z-10 w-full md:max-w-xl max-h-[92vh] bg-cream rounded-t-2xl md:rounded-2xl border-t md:border border-asphalt/15 flex flex-col overflow-hidden"
+    >
+      <!-- Imagen y cierre -->
+      <div class="relative h-52 sm:h-56 w-full shrink-0 bg-cream-kraft border-b border-asphalt/[0.1] overflow-hidden">
+        <img id="customImg" alt="" decoding="async" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-asphalt/60 via-transparent to-asphalt/15"></div>
+
+        <div class="absolute top-4 left-4 flex items-center gap-2">
+          <span id="customCode" class="px-2.5 py-1 rounded-full bg-cream/95 text-asphalt font-mono-tech text-[11px] font-medium">#01</span>
+          <span id="customBadge" class="hidden px-3 py-1 rounded-full bg-terracotta text-cream font-mono-tech text-[10px] font-medium tracking-wider"></span>
+        </div>
+
+        <button
+          id="closeCustomBtn"
+          type="button"
+          aria-label="Cerrar personalización"
+          class="absolute top-4 right-4 w-10 h-10 rounded-full bg-cream/95 hover:bg-asphalt hover:text-cream text-asphalt border border-asphalt/15 font-mono-tech text-sm flex items-center justify-center transition-colors duration-200"
+        >
+          ✕
+        </button>
+
+        <div class="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-2">
+          <span id="customBasePrice" class="px-3 py-1 rounded-full bg-asphalt/85 text-cream font-mono-tech text-xs font-medium tabular-price">Base $0</span>
+        </div>
+      </div>
+
+      <!-- Cuerpo scrolleable -->
+      <div class="flex-1 overflow-y-auto px-5 sm:px-7 py-6 space-y-6">
+        <div>
+          <h2 id="customName" class="font-display text-3xl sm:text-4xl leading-none text-asphalt"></h2>
+          <p id="customDesc" class="text-sm sm:text-base text-asphalt/72 mt-2 leading-relaxed"></p>
+        </div>
+
+        <!-- Grupos de opciones dinámicos por producto -->
+        <div id="customGroupsContainer" class="space-y-6"></div>
+
+        <!-- Observaciones especiales -->
+        <div id="customNoteWrap" class="space-y-2 pt-1">
+          <label for="customNoteInput" class="block font-display text-xl tracking-tight text-asphalt">
+            Observaciones para el barista <span class="font-mono-tech text-[11px] font-normal text-asphalt/50 ml-1">(opcional)</span>
+          </label>
+          <input
+            id="customNoteInput"
+            type="text"
+            maxlength="140"
+            placeholder="Ej: extra caliente, poco hielo, sin azúcar..."
+            class="w-full min-h-[44px] px-4 py-2 rounded-2xl bg-cream-paper border border-asphalt/[0.15] text-sm text-asphalt placeholder:text-asphalt/45 focus:outline-none focus:border-green transition-colors duration-200"
+          />
+        </div>
+      </div>
+
+      <!-- Footer fijo: cantidad + botón agregar/guardar -->
+      <div class="px-5 sm:px-7 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-cream-paper border-t border-asphalt/[0.12] flex items-center gap-3 shrink-0">
+        <div class="inline-flex items-center p-1 rounded-full border border-asphalt/[0.16] bg-cream gap-1">
+          <button
+            id="customDecQty"
+            type="button"
+            aria-label="Disminuir cantidad"
+            class="w-10 h-10 rounded-full font-mono-tech text-lg text-asphalt hover:bg-cream-kraft flex items-center justify-center transition-colors"
+          >−</button>
+          <span id="customQtyValue" class="min-w-[26px] text-center font-mono-tech text-sm font-semibold text-asphalt tabular-price">1</span>
+          <button
+            id="customIncQty"
+            type="button"
+            aria-label="Aumentar cantidad"
+            class="w-10 h-10 rounded-full font-mono-tech text-lg bg-green text-cream hover:bg-green-deep flex items-center justify-center transition-colors"
+          >+</button>
+        </div>
+
+        <button
+          id="customSubmitBtn"
+          type="button"
+          class="flex-1 min-h-[48px] px-6 py-3 rounded-full bg-terracotta hover:bg-terracotta-dark text-cream flex items-center justify-between gap-2 transition-colors duration-200"
+        >
+          <span id="customSubmitLabel" class="font-display text-xl uppercase tracking-wide leading-none">AGREGAR AL PEDIDO</span>
+          <span id="customSubmitPrice" class="font-mono-tech text-sm sm:text-base font-semibold tabular-price">$0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       09. DRAWER DE CARRITO + CHECKOUT + TICKET DE COMANDA WHATSAPP
+       ======================================================================== -->
+  <div id="cartDrawerRoot" class="fixed inset-0 z-50 hidden flex items-end md:items-stretch justify-end" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="drawerHeaderTitle">
+    <div id="cartBackdrop" class="modal-backdrop absolute inset-0"></div>
+
+    <aside
+      id="cartPanel"
+      class="bottom-sheet drawer-right-desktop relative z-10 w-full md:max-w-[468px] max-h-[93vh] md:max-h-full md:h-full bg-cream rounded-t-2xl md:rounded-t-none md:rounded-l-2xl border-t md:border-t-0 md:border-l border-asphalt/15 flex flex-col overflow-hidden"
+    >
+      <!-- Header del drawer -->
+      <div class="px-6 py-4 bg-green text-cream border-b border-asphalt/15 flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <p id="drawerHeaderStep" class="font-mono-tech text-[10px] tracking-[0.14em] text-cream/70">
+            Paso 1 de 2 · Comanda
+          </p>
+          <h2 id="drawerHeaderTitle" class="font-display text-3xl uppercase leading-none mt-1">
+            TU PEDIDO
+          </h2>
+        </div>
+        <button
+          id="closeCartBtn"
+          type="button"
+          aria-label="Cerrar panel de pedido"
+          class="w-10 h-10 rounded-full bg-cream/10 hover:bg-cream text-cream hover:text-asphalt border border-cream/25 font-mono-tech text-sm flex items-center justify-center transition-colors duration-200"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- ==================== VISTA 1: CARRITO ==================== -->
+      <div id="cartView" class="flex-1 flex flex-col min-h-0">
+        <!-- Estado vacío -->
+        <div id="cartEmptyView" class="flex-1 flex flex-col items-center justify-center text-center px-6 py-14 space-y-3.5">
+          <div class="w-16 h-16 rounded-full border border-asphalt/[0.14] bg-cream-paper flex items-center justify-center text-green" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 2v2"/>
+              <path d="M14 2v2"/>
+              <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>
+              <path d="M6 2v2"/>
+            </svg>
+          </div>
+          <h3 class="font-display text-3xl uppercase text-asphalt">Tu pedido está vacío</h3>
+          <p class="text-sm text-asphalt/68 max-w-xs leading-relaxed">
+            Elegí tu café, bebida fría o algo del horno para armar tu comanda al paso.
+          </p>
+          <button
+            id="exploreMenuBtn"
+            type="button"
+            class="mt-2 min-h-[44px] px-6 rounded-full bg-green hover:bg-terracotta text-cream font-mono-tech text-xs font-medium tracking-wide transition-colors duration-200"
+          >
+            Explorar el menú
+          </button>
+        </div>
+
+        <!-- Lista con ítems -->
+        <div id="cartFilledView" class="hidden flex-1 overflow-y-auto px-6 py-5 space-y-4">
+          <div class="flex items-center justify-between pb-2 border-b border-asphalt/[0.1]">
+            <span id="cartUnitsLabel" class="font-mono-tech text-xs font-medium text-green">0 unidades</span>
+            <button
+              id="clearCartBtn"
+              type="button"
+              class="min-h-[40px] px-1 inline-flex items-center font-mono-tech text-[11px] text-asphalt/55 hover:text-terracotta underline underline-offset-4 transition-colors"
+            >
+              Vaciar pedido
+            </button>
+          </div>
+          <div id="cartItemsContainer" class="space-y-3.5"></div>
+        </div>
+
+        <!-- Footer del carrito -->
+        <div id="cartFooter" class="hidden px-6 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-cream-paper border-t border-asphalt/[0.12] space-y-3.5 shrink-0">
+          <div class="flex items-baseline justify-between">
+            <span class="font-mono-tech text-xs text-asphalt/65">Total estimado</span>
+            <span id="cartTotalAmount" class="font-mono-tech text-2xl font-semibold text-asphalt tabular-price">$0</span>
+          </div>
+          <button
+            id="goToCheckoutBtn"
+            type="button"
+            class="w-full min-h-[50px] px-6 py-3 rounded-full bg-terracotta hover:bg-terracotta-dark text-cream font-display text-2xl uppercase tracking-wide transition-colors duration-200 flex items-center justify-between"
+          >
+            <span>CONTINUAR AL PEDIDO</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== VISTA 2: CHECKOUT ==================== -->
+      <form id="checkoutView" class="hidden flex-1 flex flex-col min-h-0" novalidate>
+        <div id="checkoutForm" class="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+          <button
+            id="backToCartBtn"
+            type="button"
+            class="min-h-[40px] inline-flex items-center gap-1 font-mono-tech text-xs text-green hover:text-terracotta font-medium transition-colors"
+          >
+            ← Volver a mi pedido
+          </button>
+
+          <!-- Aviso honesto si el puesto figura cerrado según horario -->
+          <div id="checkoutClosedNotice" class="hidden p-4 rounded-2xl bg-terracotta/[0.08] border border-terracotta/40 text-xs text-asphalt">
+            <p class="font-mono-tech font-semibold text-terracotta-dark">Local fuera de horario habitual</p>
+            <p class="mt-1 text-asphalt/80 leading-relaxed">Podés preparar igualmente tu mensaje y consultar disponibilidad por WhatsApp.</p>
+          </div>
+
+          <!-- Nombre -->
+          <div class="space-y-1.5">
+            <label for="checkoutName" class="block font-display text-xl text-asphalt">
+              Tu nombre <span class="text-terracotta">*</span>
+            </label>
+            <input
+              id="checkoutName"
+              name="customerName"
+              type="text"
+              required
+              autocomplete="given-name"
+              placeholder="Ej: Martina"
+              class="w-full min-h-[46px] px-4 py-2 rounded-2xl bg-cream-paper border border-asphalt/[0.16] text-base text-asphalt placeholder:text-asphalt/40 focus:outline-none focus:border-green transition-colors duration-200"
+            />
+            <p id="checkoutNameError" class="hidden font-mono-tech text-[11px] text-terracotta-dark font-medium"></p>
+          </div>
+
+          <!-- Modalidad del pedido -->
+          <div class="space-y-2">
+            <p class="font-display text-xl text-asphalt">¿Cómo lo querés?</p>
+            <div id="checkoutPickupOptions" class="space-y-2"></div>
+          </div>
+
+          <!-- Método de pago -->
+          <div class="space-y-2">
+            <p class="font-display text-xl text-asphalt">Método de pago</p>
+            <div id="checkoutPaymentOptions" class="space-y-2"></div>
+          </div>
+
+          <!-- Observaciones generales -->
+          <div class="space-y-1.5">
+            <label for="checkoutNotes" class="block font-display text-xl text-asphalt">
+              Observaciones <span class="font-mono-tech text-[11px] font-normal text-asphalt/50 ml-1">(opcional)</span>
+            </label>
+            <textarea
+              id="checkoutNotes"
+              rows="2"
+              maxlength="220"
+              placeholder="Ej: Paso en 10 minutos, necesito factura, llevar bolsa..."
+              class="w-full px-4 py-2.5 rounded-2xl bg-cream-paper border border-asphalt/[0.15] text-sm text-asphalt placeholder:text-asphalt/45 focus:outline-none focus:border-green resize-none transition-colors duration-200"
+            ></textarea>
+          </div>
+
+          <!-- Resumen completo estilo ticket impreso antes de confirmar -->
+          <div id="checkoutSummaryTicket" class="receipt-ticket p-5"></div>
+        </div>
+
+        <div class="px-6 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-cream-paper border-t border-asphalt/[0.12] shrink-0 space-y-2">
+          <button
+            id="confirmOrderBtn"
+            type="submit"
+            class="w-full min-h-[50px] px-6 py-3 rounded-full bg-green hover:bg-green-deep text-cream font-display text-2xl uppercase tracking-wide transition-colors duration-200"
+          >
+            CONFIRMAR PEDIDO
+          </button>
+          <p class="font-mono-tech text-[10px] text-center text-asphalt/55 leading-snug">
+            Se generará tu comanda lista para enviar por WhatsApp al puesto.
+          </p>
+        </div>
+      </form>
+
+      <!-- ==================== VISTA 3: TICKET FINAL / WHATSAPP ==================== -->
+      <div id="confirmationView" class="hidden flex-1 flex flex-col min-h-0">
+        <div class="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+          <!-- Nota honesta compacta -->
+          <div class="px-4 py-3 rounded-2xl bg-green/[0.07] border border-green/20 text-xs text-asphalt/85 leading-relaxed">
+            Para que <strong class="font-semibold text-asphalt">LLECAFÉ</strong> reciba y confirme tu pedido, enviá esta comanda por WhatsApp y aguardá la respuesta del puesto.
+          </div>
+
+          <!-- Ticket impreso elegante de comanda -->
+          <div id="confirmationReceiptTicket" class="receipt-ticket p-5"></div>
+
+          <!-- Aviso honesto si el WhatsApp aún no fue configurado -->
+          <div id="waConfigWarning" class="hidden p-4 rounded-2xl bg-terracotta/[0.08] border border-terracotta/40 text-xs text-asphalt space-y-1">
+            <p class="font-mono-tech font-semibold text-terracotta-dark">Número de WhatsApp sin configurar</p>
+            <p class="text-asphalt/80 leading-relaxed">
+              Cargá el número del local en <code class="font-mono-tech bg-cream-kraft px-1.5 py-0.5 rounded-md">data/menu-data.js</code> (<code class="font-mono-tech bg-cream-kraft px-1.5 py-0.5 rounded-md">store.whatsapp.phone</code>). Mientras tanto podés copiar el mensaje o abrir WhatsApp y elegir el contacto manualmente.
+            </p>
+          </div>
+
+          <!-- Texto exacto del mensaje para WhatsApp (copiable) -->
+          <div class="rounded-2xl border border-asphalt/[0.12] bg-cream-paper p-4 space-y-2">
+            <div class="flex items-center justify-between pb-2 border-b border-asphalt/[0.1]">
+              <span class="font-mono-tech text-[11px] font-medium text-asphalt/70">Mensaje para WhatsApp</span>
+              <button
+                id="waCopyBtn"
+                type="button"
+                class="min-h-[40px] px-1 inline-flex items-center font-mono-tech text-[11px] font-semibold text-terracotta hover:text-terracotta-dark underline underline-offset-4 transition-colors"
+              >
+                Copiar texto
+              </button>
+            </div>
+            <pre
+              id="generatedWaPreview"
+              class="font-mono-tech text-[11.5px] text-asphalt/85 whitespace-pre-wrap break-words leading-relaxed"
+            ></pre>
+          </div>
+        </div>
+
+        <div class="px-6 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-cream-paper border-t border-asphalt/[0.12] space-y-2.5 shrink-0">
+          <a
+            id="waOpenLink"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full min-h-[50px] px-6 py-3 rounded-full bg-[#1E7E46] hover:bg-green text-cream font-display text-2xl uppercase tracking-wide flex items-center justify-center gap-2.5 transition-colors duration-200"
+          >
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
+            </svg>
+            <span>ENVIAR PEDIDO POR WHATSAPP</span>
+          </a>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              id="editOrderBackBtn"
+              type="button"
+              class="min-h-[42px] px-4 rounded-full border border-asphalt/[0.16] bg-cream hover:border-asphalt/40 font-mono-tech text-xs font-medium text-asphalt transition-colors duration-200"
+            >
+              Editar datos
+            </button>
+            <button
+              id="startNewOrderBtn"
+              type="button"
+              class="min-h-[42px] px-4 rounded-full border border-terracotta/35 bg-cream hover:bg-terracotta hover:border-terracotta hover:text-cream font-mono-tech text-xs font-medium text-terracotta-dark transition-colors duration-200"
+            >
+              Limpiar pedido
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Scripts modulares (compatibles con file:// y HTTP sin necesidad de build) -->
+  <script defer src="data/menu-data.js"></script>
+  <script defer src="js/repository.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/shutter.js"></script>
+  <script defer src="js/customization.js"></script>
+  <script defer src="js/cart-checkout.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
