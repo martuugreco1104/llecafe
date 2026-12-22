@@ -81,6 +81,15 @@ body::before {
   scrollbar-width: none;
 }
 
+/* Evitar doble botón × nativo en inputs type="search" (usamos #clearSearchBtn de 40x40px) */
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 /* ============================================================================
  * 01. PERSIANA METÁLICA — OPEN THE SHUTTER
  * ============================================================================ */

@@ -246,6 +246,13 @@ window.LlecaApp = (() => {
     `;
   }
 
+  function normalizeText(str) {
+    return String(str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+  }
+
   function renderMenuSections() {
     const container = document.getElementById("menuSectionsContainer");
     const emptyEl = document.getElementById("menuEmptyState");
@@ -253,7 +260,8 @@ window.LlecaApp = (() => {
     if (!container) return;
 
     const { state, escapeHTML } = window.LlecaStore;
-    const q = state.searchQuery.trim().toLowerCase();
+    const rawQ = state.searchQuery.trim();
+    const q = normalizeText(rawQ);
 
     let totalMatches = 0;
 
@@ -263,10 +271,10 @@ window.LlecaApp = (() => {
           if (p.categoryId !== cat.id) return false;
           if (!q) return true;
           return (
-            p.name.toLowerCase().includes(q) ||
-            p.description.toLowerCase().includes(q) ||
-            (p.badge && p.badge.toLowerCase().includes(q)) ||
-            cat.name.toLowerCase().includes(q)
+            normalizeText(p.name).includes(q) ||
+            normalizeText(p.description).includes(q) ||
+            (p.badge && normalizeText(p.badge).includes(q)) ||
+            normalizeText(cat.name).includes(q)
           );
         });
 
@@ -456,6 +464,22 @@ window.LlecaApp = (() => {
       const val = e.target.value;
       clearSearchBtn?.classList.toggle("hidden", !val);
       window.LlecaStore.setSearchQuery(val);
+
+      // Si el usuario buscó estando scrolleado hacia abajo, volver al inicio de resultados
+      if (val.trim()) {
+        const navEl = document.getElementById("menuStart");
+        const resultsEl = document.getElementById("menuSectionsContainer");
+        if (navEl && resultsEl) {
+          const resultsTop = resultsEl.getBoundingClientRect().top;
+          const navBottom = navEl.getBoundingClientRect().bottom;
+          if (resultsTop < navBottom - 16) {
+            window.scrollTo({
+              top: Math.max(0, window.scrollY + resultsTop - navBottom - 12),
+              behavior: "smooth",
+            });
+          }
+        }
+      }
     });
 
     const resetSearch = () => {

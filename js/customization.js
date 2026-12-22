@@ -198,9 +198,21 @@ window.LlecaCustomization = (() => {
     }
 
     noteWrapEl.classList.toggle("hidden", !product.allowNotes);
+    if (product.allowNotes) {
+      if (product.id === "bolsa-granos-250") {
+        noteInputEl.placeholder = "Ej: en grano entero, molido para espresso o filtro...";
+      } else if (product.categoryId === "comer") {
+        noteInputEl.placeholder = "Ej: bien doradito, servilletas extra, bolsa aparte...";
+      } else {
+        noteInputEl.placeholder = "Ej: extra caliente, poco hielo, sin azúcar...";
+      }
+    }
 
     renderGroups();
     updateTotals();
+
+    const scrollBody = panelEl.querySelector(".overflow-y-auto");
+    if (scrollBody) scrollBody.scrollTop = 0;
 
     rootEl.classList.remove("hidden");
     rootEl.setAttribute("aria-hidden", "false");
@@ -233,6 +245,7 @@ window.LlecaCustomization = (() => {
   function handleSubmit() {
     if (!activeProduct) return;
     const note = activeProduct.allowNotes ? noteInputEl.value.trim() : "";
+    const wasEditing = Boolean(editingCartUid);
 
     if (editingCartUid) {
       window.LlecaStore.updateCartItem(editingCartUid, {
@@ -252,6 +265,13 @@ window.LlecaCustomization = (() => {
     }
 
     close();
+
+    // Si estaba editando un ítem del carrito, volver automáticamente a la comanda
+    if (wasEditing && window.LlecaCartDrawer) {
+      setTimeout(() => {
+        window.LlecaCartDrawer.open("cart");
+      }, 280);
+    }
   }
 
   function init({ toastCallback } = {}) {
