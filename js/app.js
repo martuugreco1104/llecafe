@@ -51,8 +51,16 @@ window.LlecaApp = (() => {
     const heroSchedule = document.getElementById("heroScheduleText");
     const kioskSchedule = document.getElementById("kioskScheduleText");
     const locationHeader = document.getElementById("headerLocationLabel");
+    const locationMobile = document.getElementById("headerLocationMobile");
+    const subLocation = document.getElementById("headerSubLocation");
 
     if (locationHeader) locationHeader.textContent = store.locationLabel;
+    if (locationMobile) {
+      locationMobile.textContent = store.locationLabel.replace("BUENOS AIRES", "BS. AS.");
+    }
+    if (subLocation && store.neighborhood) {
+      subLocation.textContent = store.neighborhood;
+    }
     if (heroSchedule) heroSchedule.textContent = `${prettyStatus} · ${status.detail}`;
     if (kioskSchedule) kioskSchedule.textContent = store.scheduleLabel;
 
@@ -180,6 +188,8 @@ window.LlecaApp = (() => {
           <img
             src="${escapeHTML(product.image)}"
             alt="${escapeHTML(product.imageAlt || product.name)}"
+            width="800"
+            height="600"
             loading="lazy"
             decoding="async"
             class="card-photo w-full h-full object-cover ${soldOut ? "grayscale" : ""}"

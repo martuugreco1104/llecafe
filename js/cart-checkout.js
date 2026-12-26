@@ -230,6 +230,8 @@ window.LlecaCartDrawer = (() => {
             <img
               src="${escapeHTML(item.image)}"
               alt="${escapeHTML(item.name)}"
+              width="800"
+              height="600"
               class="w-16 h-16 rounded-xl object-cover shrink-0 bg-cream-kraft"
               loading="lazy"
               decoding="async"
@@ -365,7 +367,7 @@ window.LlecaCartDrawer = (() => {
             (p) => `
           <div class="rounded-2xl bg-cream-paper/90 border border-asphalt/[0.1] p-2.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-              <img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" loading="lazy" decoding="async" class="w-12 h-12 rounded-xl object-cover shrink-0 bg-cream-kraft" />
+              <img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" width="800" height="600" loading="lazy" decoding="async" class="w-12 h-12 rounded-xl object-cover shrink-0 bg-cream-kraft" />
               <div class="min-w-0">
                 <p class="font-display text-lg leading-tight text-asphalt truncate">${escapeHTML(p.name)}</p>
                 <p class="font-mono-tech text-xs font-semibold text-asphalt/75 tabular-price">${formatARS(p.price)}</p>
